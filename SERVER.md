@@ -132,10 +132,10 @@ http://:46213 {
 		header @write Allow "GET, HEAD"
 		respond @write "Method Not Allowed" 405
 		@hashed path /_astro/* /assets/*
-		header @hashed Cache-Control "public, max-age=31536000, immutable, no-transform"
-		header ?Cache-Control "public, max-age=60"
-		# JS/CSS have .br/.gz variants: every response varies by encoding.
-		@compressible path *.js *.css
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header ?Cache-Control "public, max-age=60, stale-while-revalidate=86400"
+		# Text assets have .br/.gz sidecars: every response varies by encoding.
+		@compressible path / *.js *.css *.html *.json *.xml *.svg
 		header @compressible {
 			Vary Accept-Encoding
 			defer
@@ -145,7 +145,7 @@ http://:46213 {
 		@manifest path *.webmanifest
 		header @manifest Content-Type "application/manifest+json; charset=utf-8"
 		file_server {
-			# dist/_astro ships .br / .gz sidecars for JS and CSS.
+			# dist ships .br / .gz sidecars for text assets (JS, CSS, HTML, JSON, XML, SVG).
 			precompressed br gzip
 		}
 	}

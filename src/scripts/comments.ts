@@ -235,13 +235,45 @@ async function setupComments(root: HTMLElement) {
   });
 }
 
+const pendingObservers: IntersectionObserver[] = [];
+
+function observeComments(root: HTMLElement) {
+  let started = false;
+  let observer: IntersectionObserver | undefined;
+  const start = () => {
+    if (started) return;
+    started = true;
+    observer?.disconnect();
+    root.removeEventListener("focusin", start);
+    void setupComments(root);
+  };
+
+  if (typeof IntersectionObserver === "undefined") {
+    start();
+    return;
+  }
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) start();
+    },
+    { rootMargin: "400px 0px" },
+  );
+  observer.observe(root);
+  pendingObservers.push(observer);
+  root.addEventListener("focusin", start, { once: true });
+}
+
 function boot() {
   document.querySelectorAll<HTMLElement>("[data-comments]").forEach((root) => {
     if (root.dataset.commentsReady) return;
     root.dataset.commentsReady = "true";
-    void setupComments(root);
+    observeComments(root);
   });
 }
 
+document.addEventListener("astro:before-swap", () => {
+  while (pendingObservers.length) pendingObservers.pop()?.disconnect();
+});
 document.addEventListener("astro:page-load", boot);
 boot();

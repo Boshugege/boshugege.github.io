@@ -13,7 +13,7 @@ export async function compressAssets(directory) {
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) {
       count += await compressAssets(file);
-    } else if (entry.isFile() && /\.(js|css)$/.test(entry.name)) {
+    } else if (entry.isFile() && /\.(js|css|html|json|xml|svg)$/.test(entry.name)) {
       const source = await fs.readFile(file);
       if (source.length < 1024) continue;
       const [br, compressed] = await Promise.all([
@@ -31,6 +31,6 @@ export async function compressAssets(directory) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const count = await compressAssets(path.join(process.cwd(), "dist", "_astro"));
-  console.log(`Precompressed ${count} JavaScript/CSS assets with Brotli and gzip.`);
+  const count = await compressAssets(path.join(process.cwd(), "dist"));
+  console.log(`Precompressed ${count} text assets across dist/ with Brotli and gzip.`);
 }

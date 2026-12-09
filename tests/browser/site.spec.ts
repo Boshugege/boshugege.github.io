@@ -247,10 +247,44 @@ test("comments stay readable when the Turnstile script is blocked", async ({ pag
   }));
   await page.goto("/posts/cg-final-path-tracing.html");
   const comments = page.locator("[data-comments]");
+  await expect(comments.locator("[data-comments-status]")).toHaveText("正在加载评论...");
+  await comments.scrollIntoViewIfNeeded();
   await expect(comments.locator(".comment-item")).toHaveCount(1);
   await expect(comments.locator(".comment-body")).toHaveText("一条旧评论");
   await expect(comments.locator("[data-comments-status]")).toHaveText("1 条评论");
   await expect(comments.locator(".comments-turnstile-note")).toContainText("暂时无法发表评论");
   await expect(comments.locator("[data-comments-submit]")).toBeDisabled();
   await expect(page.locator("[data-post-view-count]")).toHaveText("7");
+});
+
+test("navigation caches HTML fetches and loads reading fonts asynchronously without blocking", async ({ page }) => {
+  const htmlRequests: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.origin === "http://127.0.0.1:4322" && (url.pathname.endsWith(".html") || url.pathname === "/")) {
+      htmlRequests.push(url.pathname);
+    }
+  });
+
+  await page.goto("/index.html");
+  // No blocking reading-font stylesheet in <head> on initial load.
+  await expect(page.locator('head link[rel="stylesheet"][href*="reading-font"]')).toHaveCount(0);
+  await expect(page.locator('head meta[name="pnc-reading-font"]')).toHaveCount(1);
+
+  const firstPostLink = page.locator("[data-post-list] a.dir-item-title").first();
+  const postPath = new URL(await firstPostLink.getAttribute("href") || "", "http://127.0.0.1:4322").pathname;
+
+  await firstPostLink.click();
+  await expect(page).toHaveURL(new RegExp(`${postPath.replace(/\./g, "\\.")}$`));
+  await expect(page.locator('head link[rel="stylesheet"][href*="reading-font-faces"]')).toHaveCount(1);
+
+  // Navigating back and reopening the same post reuses the in-memory cache without refetching HTML.
+  const countAfterFirstVisit = htmlRequests.filter((path) => path === postPath).length;
+  expect(countAfterFirstVisit).toBe(1);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await firstPostLink.click();
+  await expect(page).toHaveURL(new RegExp(`${postPath.replace(/\./g, "\\.")}$`));
+  await expect(page.locator('head link[rel="stylesheet"][href*="reading-font-faces"]')).toHaveCount(1);
+  expect(htmlRequests.filter((path) => path === postPath).length).toBe(1);
 });

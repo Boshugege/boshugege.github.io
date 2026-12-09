@@ -93,7 +93,6 @@ function createPostItem(post: PostIndexDocument) {
   const title = document.createElement("a");
   title.className = "dir-item-title";
   title.href = `/${post.url}`;
-  title.dataset.astroPrefetch = "";
   title.textContent = post.title;
   const meta = document.createElement("p");
   meta.className = "meta-facts dir-item-meta";

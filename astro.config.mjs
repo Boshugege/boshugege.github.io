@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
@@ -9,43 +12,77 @@ import rehypeKatex from "rehype-katex";
 // system font first, so devices that already have Times New Roman / 宋体-简
 // (macOS, iOS, and Windows for Latin) download nothing. Without local(),
 // Chrome fetches fallback web fonts even when an earlier system font is used.
-const READING_FONTS = {
-  "/@fontsource/tinos/": {
+const READING_FONT_SPECS = [
+  {
+    specifier: "@fontsource/tinos/latin-400.css",
     family: "PNC Times",
     local: {
       "400 normal": ["Times New Roman", "TimesNewRomanPSMT"],
+    },
+  },
+  {
+    specifier: "@fontsource/tinos/latin-400-italic.css",
+    family: "PNC Times",
+    local: {
       "400 italic": ["Times New Roman Italic", "TimesNewRomanPS-ItalicMT"],
+    },
+  },
+  {
+    specifier: "@fontsource/tinos/latin-700.css",
+    family: "PNC Times",
+    local: {
       "700 normal": ["Times New Roman Bold", "TimesNewRomanPS-BoldMT"],
     },
   },
-  "/@fontsource/noto-serif-sc/": {
+  {
+    specifier: "@fontsource/noto-serif-sc/400.css",
     family: "PNC Song",
     local: {
       "400 normal": ["Songti SC Regular", "STSongti-SC-Regular"],
+    },
+  },
+  {
+    specifier: "@fontsource/noto-serif-sc/700.css",
+    family: "PNC Song",
+    local: {
       "700 normal": ["Songti SC Bold", "STSongti-SC-Bold"],
     },
   },
-};
+];
+
+const STYLES_DIR = fileURLToPath(new URL("./src/styles", import.meta.url));
+const require = createRequire(import.meta.url);
+
+function buildReadingFontCss() {
+  return READING_FONT_SPECS.map(({ specifier, family, local: localMap }) => {
+    const resolved = require.resolve(specifier);
+    const filesDir = path.join(path.dirname(resolved), "files");
+    const relFilesDir = path.relative(STYLES_DIR, filesDir).split(path.sep).join("/");
+    const raw = fs.readFileSync(resolved, "utf8");
+    return raw.replace(/@font-face \{[^}]*\}/g, (face) => {
+      const weight = /font-weight: (\d+)/.exec(face)?.[1];
+      const style = /font-style: (\w+)/.exec(face)?.[1];
+      const local = (localMap[`${weight} ${style}`] || []).map((name) => `local("${name}"), `).join("");
+      return face
+        .replace(/font-family: '[^']+'/, `font-family: '${family}'`)
+        // Every browser that runs this site reads woff2; dropping the woff
+        // fallback keeps ~200 unused files (8 MB) out of dist/_astro.
+        .replace(/,\s*url\([^)]*\.woff\)\s*format\(['"]woff['"]\)/g, "")
+        .replace(/url\(\.\/files\//g, `url(${relFilesDir}/`)
+        .replace("src: ", `src: ${local}`);
+    });
+  }).join("\n");
+}
 
 function readingFont() {
   return {
     name: "pnc-reading-font",
     enforce: "pre",
-    transform(code, id) {
+    transform(_code, id) {
+      if (/(?:\?|&)url(?:&|$)/.test(id)) return;
       const file = id.split("?")[0];
-      const font = Object.entries(READING_FONTS).find(([dir]) => file.includes(dir))?.[1];
-      if (!font || !file.endsWith(".css")) return;
-      return code.replace(/@font-face \{[^}]*\}/g, (face) => {
-        const weight = /font-weight: (\d+)/.exec(face)?.[1];
-        const style = /font-style: (\w+)/.exec(face)?.[1];
-        const local = (font.local[`${weight} ${style}`] || []).map((name) => `local("${name}"), `).join("");
-        return face
-          .replace(/font-family: '[^']+'/, `font-family: '${font.family}'`)
-          // Every browser that runs this site reads woff2; dropping the woff
-          // fallback keeps ~200 unused files (8 MB) out of dist/_astro.
-          .replace(/,\s*url\([^)]*\.woff\)\s*format\(['"]woff['"]\)/g, "")
-          .replace("src: ", `src: ${local}`);
-      });
+      if (!file.endsWith("/src/styles/reading-font-faces.css")) return;
+      return buildReadingFontCss();
     },
   };
 }
@@ -71,7 +108,7 @@ export default defineConfig({
   site: "https://parityncsvt.top",
   output: "static",
   publicDir: "./src/static",
-  prefetch: true,
+  prefetch: false,
   integrations: [mdx()],
   vite: {
     plugins: [readingFont(), notesReload()],

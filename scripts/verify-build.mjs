@@ -99,6 +99,41 @@ for (const [suffix, decompress] of [["br", brotliDecompressSync], ["gz", gunzipS
     throw new Error(`The 404 animation has an invalid ${suffix} sidecar`);
   }
 }
+for (const textAsset of ["index.html", "search.json", "rss.xml"]) {
+  const raw = await fs.readFile(path.join(dist, textAsset));
+  for (const [suffix, decompress] of [["br", brotliDecompressSync], ["gz", gunzipSync]]) {
+    const compressed = await fs.readFile(path.join(dist, `${textAsset}.${suffix}`));
+    if (compressed.length >= raw.length || !decompress(compressed).equals(raw)) {
+      throw new Error(`${textAsset} has an invalid ${suffix} sidecar`);
+    }
+  }
+}
+for (const [name, html] of [["index.html", indexHtml], ["about.html", aboutHtml], ["notes.html", notesHtml], ...postHtml.map(({ file, html }) => [`posts/${file}`, html])]) {
+  const head = html.slice(0, html.indexOf("</head>"));
+  if (/<link\b[^>]+rel="stylesheet"[^>]+reading-font/.test(head)) {
+    throw new Error(`${name}: reading-font stylesheet must load asynchronously instead of blocking head`);
+  }
+}
+const readingFontFile = (await fs.readdir(path.join(dist, "_astro"))).find((file) => /^reading-font-faces\.[^.]+\.css$/.test(file));
+if (!readingFontFile) {
+  throw new Error("Missing built reading-font-faces.*.css asset");
+}
+const readingFontCss = await read(`_astro/${readingFontFile}`);
+for (const expected of ["PNC Times", "PNC Song", "Times New Roman", "Songti SC Regular"]) {
+  if (!readingFontCss.includes(expected)) {
+    throw new Error(`${readingFontFile} is missing expected font rule: ${expected}`);
+  }
+}
+if (/\.woff\)/.test(readingFontCss)) {
+  throw new Error(`${readingFontFile} must not include .woff fallback URLs`);
+}
+const readingFontRaw = await fs.readFile(path.join(dist, "_astro", readingFontFile));
+for (const [suffix, decompress] of [["br", brotliDecompressSync], ["gz", gunzipSync]]) {
+  const compressed = await fs.readFile(path.join(dist, "_astro", `${readingFontFile}.${suffix}`));
+  if (compressed.length >= readingFontRaw.length || !decompress(compressed).equals(readingFontRaw)) {
+    throw new Error(`${readingFontFile} has an invalid ${suffix} sidecar`);
+  }
+}
 
 if (!indexHtml.includes("data-post-list") || !indexHtml.includes("data-post-search")) {
   throw new Error("Home page is missing its progressively enhanced post directory");

@@ -80,7 +80,7 @@ const yearGroups = groupPostsByYear(posts);
           <h3 class="dir-year">{year}<small>{yearPosts.length} 篇</small></h3>
           {yearPosts.map((post) => (
             <div class="dir-item">
-              <a class="dir-item-title" href={`/${post.url}`} data-astro-prefetch>
+              <a class="dir-item-title" href={`/${post.url}`}>
                 {post.title}
               </a>
               <p class="meta-facts dir-item-meta">

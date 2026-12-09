@@ -8,6 +8,9 @@ coverAlt: "路径追踪渲染的 BMW 场景"
 centerImages: true
 ---
 
+import { Image } from "astro:assets";
+import bmwHq from "./bmw_hq.jpg";
+
 这篇文章整理自我的图形学渲染大作业。
 
 ## Whitted-Style 光线追踪
@@ -460,4 +463,13 @@ parallel for each row y:
 
 这张综合展示图同时展示 BVH、NEE 面光源、Cook-Torrance glossy 车身、Fresnel 玻璃车窗、带颜色贴图和法线贴图的地面和 Spot Cow，可以看到左右不同颜色的墙体在车身上的反光效果，放大后可以看到车窗玻璃内部有内饰的轮廓以及后侧灰色墙面的透射，也有 Fresnel 带来的后方照明方块的反光，车灯内结构透过车灯处的玻璃显示出来，复杂网格按材质分块渲染。
 
-![综合场景展示](./bmw_hq.jpg)
+<Image
+  src={bmwHq}
+  alt="综合场景展示"
+  widths={[960, 1600, 2400]}
+  sizes="(max-width: 800px) 100vw, 760px"
+  width={1600}
+  quality={82}
+  loading="lazy"
+  decoding="async"
+/>
