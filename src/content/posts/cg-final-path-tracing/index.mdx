@@ -22,7 +22,7 @@ import bmwHq from "./bmw_hq.jpg";
 反射方向使用课程中的公式：
 
 $$
-r = d - 2(d · n)n
+r = d - 2(d \cdot n)\,n
 $$
 
 其中 $d$ 是入射方向，$n$ 是交点法线，$r$ 是反射方向。折射方向根据折射率计算。
@@ -72,7 +72,7 @@ traceWhitted(ray, depth):
 
 ## 路径追踪
 
-路径追踪部分支持面光源，无穷递归的终止策略使用 Russian Routelette；基于物理的渲染使用蒙特卡洛积分计算 Radiance；支持漫反射、理想折射、理想反射材质；支持 Cook-Torrance BRDF；也支持 NEE（Next Event Estimation）对光源采样。
+路径追踪部分支持面光源，无穷递归的终止策略使用 Russian Roulette；基于物理的渲染使用蒙特卡洛积分计算 Radiance；支持漫反射、理想折射、理想反射材质；支持 Cook-Torrance BRDF；也支持 NEE（Next Event Estimation）对光源采样。
 
 ### 蒙特卡洛积分、面光源与基础材质
 
@@ -81,16 +81,16 @@ traceWhitted(ray, depth):
 路径追踪使用 Monte Carlo 方法估计渲染方程：
 
 $$
-Lo(x, wo) = Le(x, wo) + ∫ Li(x, wi) fr(x, wi, wo) cos(\theta) dwi
+L_o(x, \omega_o) = L_e(x, \omega_o) + \int_{\Omega} L_i(x, \omega_i)\, f_r(x, \omega_i, \omega_o) \cos\theta \,\mathrm{d}\omega_i
 $$
 
 把积分写成采样估计后就是：
 
 $$
-Lo ~= Le + Li(wi) * fr(wi, wo) * cos(\theta) / pdf(wi)
+L_o \approx L_e + \frac{L_i(\omega_i)\, f_r(\omega_i, \omega_o) \cos\theta}{\mathrm{pdf}(\omega_i)}
 $$
 
-漫反射和 glossy 都在法线所在的半球上均匀采样。概率密度是 $pdf(wi) = 1 / (2\pi)$ 因此每次间接路径的权重统一按照 $fr * cos(\theta) / pdf$ 计算。漫反射 BRDF 为 $albedo / \pi$，代入后得到 $2 * albedo * cos(\theta)$。
+漫反射和 glossy 都在法线所在的半球上均匀采样。概率密度是 $\mathrm{pdf}(\omega_i) = 1 / (2\pi)$，因此每次间接路径的权重统一按照 $f_r \cos\theta / \mathrm{pdf}$ 计算。漫反射 BRDF 为 $\mathrm{albedo} / \pi$，代入后得到 $2\,\mathrm{albedo} \cos\theta$。
 
 理想反射和理想折射沿对应方向继续递归。折射材质中如果发生全反射，就改为反射方向。
 
@@ -176,13 +176,13 @@ Cook-Torrance BRDF 用微表面模型描述粗糙表面的镜面反射，包括�
 镜面项为：
 
 $$
-fr_{specular} = D(h) * F(v,h) * G(l,v) / (4 * (n·l) * (n·v))
+f_{r,\text{specular}} = \frac{D(h)\, F(v,h)\, G(l,v)}{4\,(n \cdot l)(n \cdot v)}
 $$
 
 最终 BRDF 是漫反射项和镜面项相加：
 
 $$
-fr = (1 - F) * diffuseColor / \pi + fr_{specular}
+f_r = (1 - F)\,\frac{\text{diffuseColor}}{\pi} + f_{r,\text{specular}}
 $$
 
 glossy 分支在 `tracePath()` 中处理：
@@ -216,10 +216,10 @@ if material is glossy:
 使用面积采样形式计算面光源贡献：
 
 $$
-L_{direct} = Le * fr * cos_{surface} * cos_{light} / (distance^2 * pdf_{area})
+L_{\text{direct}} = \frac{L_e\, f_r \cos\theta_{\text{surface}} \cos\theta_{\text{light}}}{d^2\, \mathrm{pdf}_{\text{area}}}
 $$
 
-其中 $cos_{surface}$ 是当前表面朝向光源的余弦项，$cos_{light}$ 是光源表面朝向当前点的余弦项，$distance$ 是两点距离，$pdf_{area}$ 是面积采样的概率密度。实现时先按面积随机选一个三角形光源，再在三角形内部均匀采样。
+其中 $\cos\theta_{\text{surface}}$ 是当前表面朝向光源的余弦项，$\cos\theta_{\text{light}}$ 是光源表面朝向当前点的余弦项，$d$ 是两点距离，$\mathrm{pdf}_{\text{area}}$ 是面积采样的概率密度。实现时先按面积随机选一个三角形光源，再在三角形内部均匀采样。
 
 NEE 作为直接光照项加入 `tracePath()`：
 
@@ -273,13 +273,13 @@ Fresnel 系数用来控制折射界面上反射光和折射光的比例。
 使用 Schlick 近似计算 Fresnel：
 
 $$
-F = F_0 + (1 - F_0)(1 - cos(\theta))^5
+F = F_0 + (1 - F_0)(1 - \cos\theta)^5
 $$
 
 其中：
 
 $$
-F_0 = ((eta_t - eta_i) / (eta_t + eta_i))^2
+F_0 = \left(\frac{\eta_t - \eta_i}{\eta_t + \eta_i}\right)^2
 $$
 
 对于折射率 1.80 的玻璃，在 10 度、45 度和 80 度入射时，Schlick 近似的反射率大约为：
@@ -299,11 +299,11 @@ $$
 水和玻璃的临界角分别为：
 
 $$
-\theta_{water} = arcsin(1 / 1.33) ~= 48.8^\circ
+\theta_{\text{water}} = \arcsin(1 / 1.33) \approx 48.8^\circ
 $$
 
 $$
-\theta_{glass} = arcsin(1 / 1.80) ~= 33.7^\circ
+\theta_{\text{glass}} = \arcsin(1 / 1.80) \approx 33.7^\circ
 $$
 
 按此计算可以设计对比场景：一组场景展示不同入射角下反射率的变化，特别是大角度入射时 Fresnel 带来的变化。场景里有三块透明玻璃薄片，折射率设为 1.80，三块薄片和相机视线的夹角大约是 10 度、45 度和 80 度。另一组场景用来比较水和玻璃，左边水楔形体折射率是 1.33，右边玻璃楔形体折射率是 1.80。观察视角和物体的入射恰好可以在部分面上形成是否全反射的不同。

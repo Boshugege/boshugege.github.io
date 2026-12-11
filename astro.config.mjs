@@ -10,7 +10,10 @@ import rehypeKatex from "rehype-katex";
 
 // 正文字体: rename the self-hosted fallback fonts and make each face try the
 // system font first, so devices that already have Times New Roman / 宋体-简
-// (macOS, iOS, and Windows for Latin) download nothing. Without local(),
+// (macOS, iOS, and Windows for Latin) download nothing. For Chinese, an
+// installed Noto Serif CJK / Source Han Serif (思源宋体) — the same design as
+// the self-hosted Noto Serif SC — also counts, which covers many Linux and
+// some Android and Windows readers. Without local(),
 // Chrome fetches fallback web fonts even when an earlier system font is used.
 const READING_FONT_SPECS = [
   {
@@ -38,14 +41,24 @@ const READING_FONT_SPECS = [
     specifier: "@fontsource/noto-serif-sc/400.css",
     family: "PNC Song",
     local: {
-      "400 normal": ["Songti SC Regular", "STSongti-SC-Regular"],
+      "400 normal": [
+        "Songti SC Regular", "STSongti-SC-Regular",
+        "Noto Serif CJK SC", "Noto Serif CJK SC Regular", "NotoSerifCJKsc-Regular",
+        "Source Han Serif SC", "Source Han Serif SC Regular", "SourceHanSerifSC-Regular", "思源宋体",
+        "Noto Serif SC", "Noto Serif SC Regular", "NotoSerifSC-Regular",
+      ],
     },
   },
   {
     specifier: "@fontsource/noto-serif-sc/700.css",
     family: "PNC Song",
     local: {
-      "700 normal": ["Songti SC Bold", "STSongti-SC-Bold"],
+      "700 normal": [
+        "Songti SC Bold", "STSongti-SC-Bold",
+        "Noto Serif CJK SC Bold", "NotoSerifCJKsc-Bold",
+        "Source Han Serif SC Bold", "SourceHanSerifSC-Bold", "思源宋体 Bold",
+        "Noto Serif SC Bold", "NotoSerifSC-Bold",
+      ],
     },
   },
 ];

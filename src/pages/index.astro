@@ -20,6 +20,7 @@ const yearGroups = groupPostsByYear(posts);
 <BaseLayout
   title={site.name}
   canonicalPath="/index.html"
+  sidebarProps={{ compactOnMobile: true }}
   jsonLd={{
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -83,6 +84,7 @@ const yearGroups = groupPostsByYear(posts);
               <a class="dir-item-title" href={`/${post.url}`}>
                 {post.title}
               </a>
+              {post.excerpt && <p class="dir-item-excerpt">{post.excerpt}</p>}
               <p class="meta-facts dir-item-meta">
                 <time datetime={post.date}>{post.date}</time>
                 <span>{post.reading.wordCount.toLocaleString("zh-CN")} 字</span>

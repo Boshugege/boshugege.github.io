@@ -113,7 +113,14 @@ function createPostItem(post: PostIndexDocument) {
   viewWrap.hidden = !viewCountsLoaded;
   viewWrap.append(viewCount, " 次阅读");
   meta.append(date, words, minutes, viewWrap);
-  item.append(title, meta);
+  item.append(title);
+  if (post.excerpt) {
+    const excerpt = document.createElement("p");
+    excerpt.className = "dir-item-excerpt";
+    excerpt.textContent = post.excerpt;
+    item.append(excerpt);
+  }
+  item.append(meta);
   return item;
 }
 

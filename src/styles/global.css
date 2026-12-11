@@ -664,6 +664,16 @@ a:focus {
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
+/* One muted line of the post's excerpt between title and facts. */
+.dir-item-excerpt {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* A line of facts (date · 字数 · 时长): every item gets a leading dot; the
    dot that starts a line sits in a clipped strip, so wraps stay clean. */
@@ -828,6 +838,30 @@ a:focus {
   }
   .latest-note-panel {
     margin-bottom: 0;
+  }
+  /* Home on phones: the About card keeps only its heading, intro and links
+     (the rest is on /about.html), and the latest note moves below the post
+     list, so the first posts show on the first screen. */
+  .about-compact-mobile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    padding: 10px 12px;
+  }
+  .about-compact-mobile h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .about-compact-mobile p,
+  .about-compact-mobile .contact {
+    margin: 0;
+  }
+  .about-compact-mobile .profile-info {
+    display: none;
+  }
+  .content > .latest-note-panel {
+    order: 1;
   }
   /* Search and tags stay available on phones as a compact toolbar: the
      search box, then every tag in one horizontally scrolling row. */
