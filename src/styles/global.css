@@ -664,6 +664,16 @@ a:focus {
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
+/* One muted line of the post's excerpt between title and facts. */
+.dir-item-excerpt {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* A line of facts (date · 字数 · 时长): every item gets a leading dot; the
    dot that starts a line sits in a clipped strip, so wraps stay clean. */
