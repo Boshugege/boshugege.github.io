@@ -7,9 +7,11 @@ interface Props {
   showAboutLink?: boolean;
   extraLinks?: { href: string; label: string }[];
   includeRss?: boolean;
+  /** On phones, shrink the About card to its heading, intro and links. */
+  compactOnMobile?: boolean;
 }
 
-const { showAboutLink = true, extraLinks = [], includeRss = true } = Astro.props;
+const { showAboutLink = true, extraLinks = [], includeRss = true, compactOnMobile = false } = Astro.props;
 const [intro, ...profileLines] = site.aboutLines;
 const contactLinks = [
   ...extraLinks,
@@ -28,7 +30,7 @@ const contactLinks = [
     <ThemeToggle />
   </header>
 
-  <section class="about">
+  <section class:list={["about", { "about-compact-mobile": compactOnMobile }]}>
     <h2><a class="plain-link" href="/about.html">{site.aboutTitle}</a></h2>
     <p>
       {intro}

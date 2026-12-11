@@ -138,7 +138,7 @@ for (const [suffix, decompress] of [["br", brotliDecompressSync], ["gz", gunzipS
 if (!indexHtml.includes("data-post-list") || !indexHtml.includes("data-post-search")) {
   throw new Error("Home page is missing its progressively enhanced post directory");
 }
-const aboutIndex = indexHtml.indexOf('class="about"');
+const aboutIndex = indexHtml.search(/class="about[\s"]/);
 const sidebarToolsIndex = indexHtml.indexOf('class="sidebar-home-tools"');
 const contentIndex = indexHtml.indexOf('class="content"');
 if (aboutIndex < 0 || sidebarToolsIndex < aboutIndex || contentIndex < sidebarToolsIndex) {
